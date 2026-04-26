@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Git y GitHub — Presentación Interactiva</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323:wght@400&family=Press+Start+2P&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF1493;
+            --secondary: #00FF41;
+            --accent: #00FFFF;
+            --purple: #9D4EDD;
+            --dark: #0D0221;
+            --dark-2: #1A0033;
+            --dark-3: #2D0B4D;
+            --text: #FFFFFF;
+            --text-muted: #B0D4FF;
+            --success: #00FF41;
+            --danger: #FF0000;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--dark-2) 40%, var(--dark-3) 100%);
+            color: var(--text);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(255, 20, 147, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 65, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 255, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Layout Principal */
+        .presentation {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* Menú Lateral */
+        .sidebar {
+            position: fixed;
+            left: -250px;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, rgba(26, 0, 51, 0.98) 0%, rgba(45, 11, 77, 0.95) 100%);
+            border-right: 2px solid rgba(255, 20, 147, 0.3);
+            padding: 2rem 1rem;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            transition: left 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        /* Botón de Menú */
+        .menu-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(157, 78, 221, 0.3);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            color: var(--primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .menu-toggle:hover {
+            background: rgba(157, 78, 221, 0.5);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .sidebar-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 11px;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+        }
+
+        .slide-link {
+            display: block;
+            padding: 0.6rem;
+            margin: 0.3rem 0;
+            background: rgba(157, 78, 221, 0.15);
+            border-left: 3px solid transparent;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .slide-link:hover {
+            background: rgba(157, 78, 221, 0.3);
+            border-left-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .slide-link.active {
+            background: rgba(255, 20, 147, 0.3);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Contenedor de Slides */
+        .slides-container {
+            flex: 1;
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* Estilos de Slides */
+        .slide {
+            height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem 2rem;
+            position: relative;
+            background: linear-gradient(135deg, rgba(13, 2, 33, 0.95) 0%, rgba(26, 0, 51, 0.9) 100%);
+            border-bottom: 1px solid rgba(255, 20, 147, 0.1);
+        }
+
+        .slide.separator {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.15) 0%, rgba(0, 255, 65, 0.08) 100%);
+        }
+
+        .slide-content {
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 4rem;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 30px rgba(255, 20, 147, 0.3);
+        }
+
+        h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(255, 20, 147, 0.3);
+        }
+
+        h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin: 0.8rem 0;
+            line-height: 1.6;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin: 1rem 0;
+        }
+
+        /* Componentes Visuales */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.2) 0%, rgba(0, 255, 65, 0.1) 100%);
+            border: 2px solid rgba(255, 20, 147, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+        }
+
+        .card-text {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        /* Diagrama ASCII */
+        .diagram {
+            background: rgba(13, 2, 33, 0.8);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: 'VT323', monospace;
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            line-height: 1.8;
+        }
+
+        /* Listas */
+        .feature-list {
+            list-style: none;
+            margin: 1.5rem 0;
+        }
+
+        .feature-list li {
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            background: rgba(157, 78, 221, 0.15);
+            border-left: 4px solid var(--secondary);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .feature-list li::before {
+            content: '✓ ';
+            color: var(--secondary);
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        /* Tabla */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 20, 147, 0.2);
+        }
+
+        th {
+            background: rgba(255, 20, 147, 0.2);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Indicador de Progreso */
+        .progress {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(26, 0, 51, 0.9);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron', monospace;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .progress-number {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .progress-text {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Animaciones */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes glitch {
+            0%, 100% { text-shadow: 0 0 30px rgba(255, 20, 147, 0.5); }
+            50% { text-shadow: 0 0 30px rgba(0, 255, 65, 0.5); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .animate-in {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        /* Scrollbar */
+        .slides-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .slides-container::-webkit-scrollbar-track {
+            background: rgba(26, 0, 51, 0.5);
+        }
+
+        .slides-container::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .slides-container::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Fullscreen Modal para Imagen */
+        .fullscreen-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .fullscreen-modal.active {
+            display: flex;
+        }
+
+        .fullscreen-modal img {
+            max-width: 95%;
+            max-height: 95%;
+            object-fit: contain;
+            border-radius: 8px;
+            animation: zoomIn 0.3s ease;
+        }
+
+        .fullscreen-modal-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 2rem;
+            color: var(--secondary);
+            cursor: pointer;
+            background: rgba(0, 255, 65, 0.2);
+            border: 2px solid var(--secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .fullscreen-modal-close:hover {
+            background: rgba(0, 255, 65, 0.4);
+            transform: scale(1.1);
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 180px;
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- SIDEBAR -->
+        <!-- Botón de Menú -->
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+
+        <aside class="sidebar">
+            <div class="sidebar-title">🎓 Git & GitHub</div>
+
+            <div class="section">
+                <div class="section-title">📺 Apertura</div>
+                <a class="slide-link" data-slide="0">Portada</a>
+                <a class="slide-link" data-slide="1">Agenda</a>
+            </div>
+
+            <div class="section">
+                <div class="section-title">❓ Bloque 1: ¿Por qué Git?</div>
+                <a class="slide-link" data-slide="2">Introducción</a>
+                <a class="slide-link" data-slide="4">Analogía Videojuego</a>
+                <a class="slide-link" data-slide="7">Git vs GitHub</a>
+                <a class="slide-link" data-slide="11">Resumen</a>
+            </div>
+
+            <div class="section">
+                <div class="section-title">⚙️ Bloque 2: Cómo Funciona</div>
+                <a class="slide-link" data-slide="12">Las 4 Zonas</a>
+                <a class="slide-link" data-slide="18">¿Qué es un Commit?</a>
+                <a class="slide-link" data-slide="19">Camino del Código</a>
+                <a class="slide-link" data-slide="20">Branches</a>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💻 Bloque 3: Comandos</div>
+                <a class="slide-link" data-slide="22">Introducción</a>
+                <a class="slide-link" data-slide="23">8 Comandos Esenciales</a>
+                <a class="slide-link" data-slide="27">Cheatsheet</a>
+            </div>
+
+            <div class="section">
+                <div class="section-title">🎯 Práctica: GitHub</div>
+                <a class="slide-link" data-slide="28">Separador</a>
+                <a class="slide-link" data-slide="29">Crear Repositorio</a>
+                <a class="slide-link" data-slide="30">Commit 1: Intro</a>
+                <a class="slide-link" data-slide="32">Ver Historial</a>
+            </div>
+
+            <div class="section">
+                <div class="section-title">🎉 Cierre</div>
+                <a class="slide-link" data-slide="33">Tu Siguiente Reto</a>
+                <a class="slide-link" data-slide="34">¡Fin!</a>
+            </div>
+        </aside>
+
+        <!-- SLIDES -->
+        <div class="slides-container">
+            <!-- SLIDE 1: Portada -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1>Git y GitHub</h1>
+                    <h2 style="color: var(--secondary); font-size: 2rem; text-transform: none;">¿Qué es el <span style="color: var(--accent);">control de versiones</span>?</h2>
+                    <p style="font-size: 1.2rem; margin-top: 2rem;">Master Ruben Mora Vargas</p>
+                    <div style="margin-top: 3rem; opacity: 0.8;">
+                        <p>🎓 Universidad Nacional de Costa Rica</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Abril 2026</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Agenda -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 3rem;">Lo que veremos hoy</h1>
+                    <div class="feature-list">
+                        <li>📚 ¿Por qué aprender Git?</li>
+                        <li>⚙️ Cómo funciona Git por dentro</li>
+                        <li>💻 Los comandos esenciales</li>
+                        <li>🎯 Practica: 3 commits en GitHub</li>
+                        <li>🚀 Próximos pasos</li>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Separador Bloque 1 -->
+            <section class="slide separator">
+                <div class="slide-content">
+                    <h1 style="font-size: 3.5rem;">Parte 1</h1>
+                    <h2 style="color: var(--secondary); margin-top: 1rem;">¿Por qué deberías aprender esto?</h2>
+                    <div style="margin-top: 3rem; font-size: 3rem;">❓</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: El Problema Real -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">Imagina esto...</h1>
+                    <p style="margin: 2rem 0; font-size: 1.1rem;">Llevas <strong>3 semanas</strong> trabajando en tu proyecto final.</p>
+
+                    <div class="diagram">
+                        📁 proyecto_final/<br>
+                        📁 proyecto_final_v2/<br>
+                        📁 proyecto_final_FINAL/<br>
+                        📁 proyecto_final_FINAL_de_verdad/<br>
+                        📁 proyecto_final_FINAL_ahora_sí/<br>
+                    </div>
+
+                    <p style="font-size: 1.1rem;">Tu compañero te manda su versión por WhatsApp.</p>
+                    <h2 style="color: var(--danger); margin-top: 2rem;">¿Cuál es la buena? ¿Cómo las juntas? 😱</h2>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: Analogía Videojuego -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">🎮 Git es como un videojuego</h1>
+
+                    <div class="grid-2" style="margin-top: 2rem;">
+                        <div class="card">
+                            <div style="font-size: 2rem; margin-bottom: 1rem;">🏰</div>
+                            <p style="font-size: 1rem;">Llegas a un <strong>checkpoint</strong></p>
+                        </div>
+                        <div class="card">
+                            <div style="font-size: 2rem; margin-bottom: 1rem;">💾</div>
+                            <p style="font-size: 1rem;">El juego <strong>guarda</strong> tu progreso</p>
+                        </div>
+                        <div class="card">
+                            <div style="font-size: 2rem; margin-bottom: 1rem;">💀</div>
+                            <p style="font-size: 1rem;">Si mueres, <strong>vuelves</strong> al checkpoint</p>
+                        </div>
+                        <div class="card">
+                            <div style="font-size: 2rem; margin-bottom: 1rem;">🔁</div>
+                            <p style="font-size: 1rem;">No pierdes <strong>horas</strong> de avance</p>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 1rem; color: var(--secondary);">Sin checkpoints, el juego sería insoportable.</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Git = Checkpoints -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">💻 Git hace lo mismo</h1>
+                    <p style="margin: 1.5rem 0;">Pero con tu código (o con cualquier archivo):</p>
+
+                    <div class="feature-list">
+                        <li>📌 Cada commit es un <strong>checkpoint</strong></li>
+                        <li>💾 Tu trabajo queda <strong>guardado para siempre</strong></li>
+                        <li>⏪ Puedes <strong>volver atrás</strong> en el tiempo</li>
+                        <li>🌿 Puedes probar ideas en <strong>ramas</strong> sin romper nada</li>
+                        <li>👥 Puedes jugar <strong>en equipo</strong> desde distintas máquinas</li>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: Definición Formal -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">Entonces... ¿qué es Git?</h1>
+
+                    <div style="margin: 2rem 0; padding: 2rem; background: rgba(157, 78, 221, 0.2); border-left: 4px solid var(--primary); border-radius: 8px;">
+                        <p style="font-size: 1.1rem; line-height: 1.8;">
+                            <strong>Git</strong> es un sistema de <strong>control de versiones</strong>.<br><br>
+                            Es decir: un programa que <strong>registra los cambios</strong> que haces en tus archivos a lo largo del tiempo, y te deja <strong>moverte entre esas versiones</strong> cuando quieras.
+                        </p>
+                    </div>
+
+                    <div class="grid-3" style="margin-top: 2rem;">
+                        <div class="card">
+                            <div style="font-size: 1.5rem; color: var(--secondary);">💰</div>
+                            <p style="font-size: 0.9rem;">Gratis</p>
+                        </div>
+                        <div class="card">
+                            <div style="font-size: 1.5rem; color: var(--accent);">⚡</div>
+                            <p style="font-size: 0.9rem;">Rápido</p>
+                        </div>
+                        <div class="card">
+                            <div style="font-size: 1.5rem; color: var(--primary);">📡</div>
+                            <p style="font-size: 0.9rem;">Sin internet</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: Git vs GitHub -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">Git ≠ GitHub</h1>
+
+                    <div class="grid-2" style="margin-top: 2rem;">
+                        <div class="card">
+                            <h3 style="color: var(--primary);">Git 💻</h3>
+                            <ul style="list-style: none; text-align: left; margin-top: 1rem;">
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Programa en tu PC</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Guarda historial</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Funciona offline</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Creado en 2005</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: var(--secondary);">GitHub 🌐</h3>
+                            <ul style="list-style: none; text-align: left; margin-top: 1rem;">
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Sitio web</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Aloja repos</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Requiere internet</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Desde 2008</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 0.95rem; color: var(--accent);">Analogía: Git es Word, GitHub es Google Drive</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: Estadísticas -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 5rem; margin: 0; text-shadow: 0 0 50px rgba(255, 20, 147, 0.5);">93.87%</h1>
+                    <p style="margin-top: 1rem; font-size: 1.3rem;">de los desarrolladores del mundo usan Git en 2025</p>
+                    <p style="margin-top: 2rem; font-size: 0.9rem; color: var(--text-muted);">📊 Fuente: Git Usage Statistics 2026</p>
+                    <div style="margin-top: 3rem; font-size: 2rem; opacity: 0.6;">⚡</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: Mercado -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">Los números no mienten</h1>
+
+                    <div class="grid-2" style="margin-top: 2rem;">
+                        <div class="card" style="border-color: var(--secondary);">
+                            <div style="font-size: 2rem;">100M+</div>
+                            <p style="font-size: 0.95rem; margin-top: 0.5rem;">Desarrolladores en GitHub</p>
+                        </div>
+                        <div class="card" style="border-color: var(--accent);">
+                            <div style="font-size: 2rem;">90%</div>
+                            <p style="font-size: 0.95rem; margin-top: 0.5rem;">Fortune 100 usa GitHub</p>
+                        </div>
+                        <div class="card" style="border-color: var(--primary);">
+                            <div style="font-size: 2rem;">630M+</div>
+                            <p style="font-size: 0.95rem; margin-top: 0.5rem;">Repositorios en GitHub</p>
+                        </div>
+                        <div class="card" style="border-color: var(--purple);">
+                            <div style="font-size: 2rem;">#1</div>
+                            <p style="font-size: 0.95rem; margin-top: 0.5rem;">Herramienta colaborativa</p>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 1rem; color: var(--accent);">Si buscas trabajo, te preguntarán por Git. <strong>Garantizado.</strong></p>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: Colaboración -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">Y cuando trabajan en equipo...</h1>
+
+                    <div class="grid-2" style="margin-top: 2rem;">
+                        <div class="card" style="border-color: var(--danger); background: rgba(255, 0, 0, 0.1);">
+                            <h3 style="color: var(--danger);">❌ Sin Git</h3>
+                            <ul style="list-style: none; text-align: left; margin-top: 1rem;">
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• "Te paso mi parte por correo"</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• "¿Cuál es la versión buena?"</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• "¡Borraste mi código!"</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Caos total</li>
+                            </ul>
+                        </div>
+                        <div class="card" style="border-color: var(--secondary); background: rgba(0, 255, 65, 0.1);">
+                            <h3 style="color: var(--secondary);">✅ Con Git</h3>
+                            <ul style="list-style: none; text-align: left; margin-top: 1rem;">
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Todos trabajan al mismo tiempo</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Cambios se fusionan automáticamente</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Sabes quién y cuándo cambió</li>
+                                <li style="padding: 0.4rem 0; color: var(--text-muted);">• Respaldo en la nube</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: Resumen Bloque 1 -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">Resumen: Git te sirve para...</h1>
+
+                    <div class="feature-list" style="margin-top: 2rem;">
+                        <li style="background: rgba(255, 20, 147, 0.2); border-left-color: var(--primary);">🎯 No perder tu trabajo (checkpoints)</li>
+                        <li style="background: rgba(0, 255, 65, 0.2); border-left-color: var(--secondary);">⏪ Viajar en el tiempo dentro de tu código</li>
+                        <li style="background: rgba(0, 255, 255, 0.2); border-left-color: var(--accent);">👥 Colaborar en equipo sin caos</li>
+                        <li style="background: rgba(157, 78, 221, 0.2); border-left-color: var(--purple);">💼 Conseguir un trabajo (literalmente)</li>
+                        <li style="background: rgba(255, 214, 10, 0.2); border-left-color: #FFD60A;">🌍 Aportar a proyectos open source</li>
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 0.95rem; color: var(--accent);">Cualquiera de estas razones es suficiente para aprenderGit esta semana.</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 13: Separador Bloque 2 -->
+            <section class="slide separator">
+                <div class="slide-content">
+                    <h1 style="font-size: 3.5rem;">Parte 2</h1>
+                    <h2 style="color: var(--secondary); margin-top: 1rem;">¿Cómo funciona Git por dentro?</h2>
+                    <div style="margin-top: 3rem; font-size: 3rem;">⚙️</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 14: Las 4 Zonas -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">Git tiene 4 zonas</h1>
+                    <p style="margin: 1.5rem 0; font-size: 1.1rem;">Imagínalas como cuartos de tu casa:</p>
+
+                    <div class="diagram">
+                        📝 Working Directory  →  📋 Staging Area<br>
+                            ↓ git add                 ↓ git commit<br>
+                        📦 Repo Local  →  ☁️ Repo Remoto (GitHub)<br>
+                            ↑ git pull         ↓ git push
+                    </div>
+
+                    <div class="grid-4" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 2rem;">
+                        <div style="background: rgba(255, 20, 147, 0.1); padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">Tu carpeta</div>
+                        </div>
+                        <div style="background: rgba(0, 255, 65, 0.1); padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">Lo que guardarás</div>
+                        </div>
+                        <div style="background: rgba(0, 255, 255, 0.1); padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">Historial en tu PC</div>
+                        </div>
+                        <div style="background: rgba(157, 78, 221, 0.1); padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">En internet</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 15: Working Directory -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">📝 Zona 1: Working Directory</h1>
+                    <p style="margin: 1.5rem 0; font-size: 1.1rem;"><strong>Es tu carpeta de proyecto, tal cual la ves en el explorador.</strong></p>
+
+                    <div class="feature-list" style="text-align: left;">
+                        <li style="background: rgba(255, 20, 147, 0.15);">Aquí editas archivos como siempre</li>
+                        <li style="background: rgba(255, 20, 147, 0.15);">Creas, borras, modificas</li>
+                        <li style="background: rgba(255, 20, 147, 0.15);">Git no se entera de nada... todavía</li>
+                        <li style="background: rgba(255, 20, 147, 0.15);">Es como tu <strong>escritorio</strong></li>
+                    </div>
+
+                    <div class="diagram" style="margin-top: 2rem; text-align: left;">
+                        📁 mi-proyecto/<br>
+                        &nbsp;&nbsp;├── 📄 perfil.md      ← editado<br>
+                        &nbsp;&nbsp;├── 📄 notas.md       ← nuevo<br>
+                        &nbsp;&nbsp;└── 📄 ideas.md
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 16: Staging Area -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">📋 Zona 2: Staging Area</h1>
+                    <p style="margin: 1.5rem 0; font-size: 1.1rem;"><strong>Es como una "lista de cosas que voy a guardar".</strong></p>
+
+                    <div class="feature-list" style="text-align: left;">
+                        <li style="background: rgba(0, 255, 65, 0.15);">Le dices a Git: "esto sí, esto no"</li>
+                        <li style="background: rgba(0, 255, 65, 0.15);">Permite hacer commits selectivos</li>
+                        <li style="background: rgba(0, 255, 65, 0.15);">Es la zona de preparación</li>
+                        <li style="background: rgba(0, 255, 65, 0.15);">Como una bolsa de compras</li>
+                    </div>
+
+                    <div class="diagram" style="margin-top: 2rem;">
+                        Listos para guardar:<br>
+                        ✅ perfil.md (modificado)<br>
+                        ✅ notas.md (nuevo)<br>
+                        <br>
+                        Sin agregar:<br>
+                        ⏸️ ideas.md (modificado)
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 0.9rem; color: var(--accent);">Comando: <strong>git add</strong></p>
+                </div>
+            </section>
+
+            <!-- SLIDE 17: Repositorio Local -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">📦 Zona 3: Repositorio Local</h1>
+                    <p style="margin: 1.5rem 0; font-size: 1.1rem;"><strong>Es el historial completo de tu proyecto en tu computadora.</strong></p>
+
+                    <div class="feature-list" style="text-align: left;">
+                        <li style="background: rgba(0, 255, 255, 0.15);">Cada commit es un checkpoint 🎮</li>
+                        <li style="background: rgba(0, 255, 255, 0.15);">Cada commit tiene un mensaje</li>
+                        <li style="background: rgba(0, 255, 255, 0.15);">Cada commit tiene un ID único (hash)</li>
+                        <li style="background: rgba(0, 255, 255, 0.15);">Aquí vive toda la historia</li>
+                    </div>
+
+                    <div class="diagram" style="margin-top: 2rem;">
+                        Historial:<br>
+                        📌 a3f5e9  "Agrego sección de hobbies"<br>
+                        📌 b2c1d4  "Corrijo typo en nombre"<br>
+                        📌 9e8d7c  "Primer commit del perfil"
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 0.9rem; color: var(--accent);">Comando: <strong>git commit</strong></p>
+                </div>
+            </section>
+
+            <!-- SLIDE 18: Repositorio Remoto -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">☁️ Zona 4: Repositorio Remoto (GitHub)</h1>
+                    <p style="margin: 1.5rem 0; font-size: 1.1rem;"><strong>Es la copia de tu proyecto en internet.</strong></p>
+
+                    <div class="feature-list" style="text-align: left;">
+                        <li style="background: rgba(157, 78, 221, 0.15);">Vive en GitHub (o GitLab, Bitbucket...)</li>
+                        <li style="background: rgba(157, 78, 221, 0.15);">Otros pueden verlo, copiarlo, colaborar</li>
+                        <li style="background: rgba(157, 78, 221, 0.15);">Funciona como respaldo automático</li>
+                        <li style="background: rgba(157, 78, 221, 0.15);">Es tu portafolio para reclutadores</li>
+                    </div>
+
+                    <div class="diagram" style="margin-top: 2rem;">
+                        github.com/tu-usuario/mi-proyecto<br>
+                        📌 Sincronizado con local<br>
+                        👥 3 colaboradores<br>
+                        ⭐ 12 estrellas<br>
+                        🍴 4 forks
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 0.9rem; color: var(--accent);">Comandos: <strong>git push</strong> / <strong>git pull</strong></p>
+                </div>
+            </section>
+
+            <!-- SLIDE 19: ¿Qué es un Commit? -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem; color: var(--primary);">¿Qué es un commit?</h1>
+
+                    <p style="margin: 2rem 0; font-size: 1.2rem; color: var(--accent);"><strong>Un commit es una fotografía de tu proyecto en un momento específico.</strong></p>
+
+                    <div class="grid-2" style="gap: 1.5rem; margin: 2rem 0;">
+                        <div class="info-card">
+                            <h3 style="color: var(--secondary); margin-bottom: 1rem;">🎮 Analogía: Checkpoint</h3>
+                            <p style="font-size: 0.95rem;">Como guardar una partida en un videojuego. Si algo sale mal, vuelves al checkpoint.</p>
+                        </div>
+                        <div class="info-card">
+                            <h3 style="color: var(--secondary); margin-bottom: 1rem;">📸 Lo que guarda un commit</h3>
+                            <p style="font-size: 0.95rem;">Archivos modificados, autor, fecha, hora y un mensaje explicativo.</p>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0, 255, 65, 0.1); border-left: 4px solid var(--secondary); padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+                        <p style="font-size: 1.1rem; color: var(--text);"><strong>Estructura de un commit:</strong></p>
+                        <ul style="list-style: none; margin-top: 1rem;">
+                            <li style="margin: 0.5rem 0;">🆔 <strong>ID único (hash):</strong> a3f5e9... (nunca se repite)</li>
+                            <li style="margin: 0.5rem 0;">✍️ <strong>Autor:</strong> Tu nombre y correo</li>
+                            <li style="margin: 0.5rem 0;">🕐 <strong>Fecha y hora:</strong> Exactas</li>
+                            <li style="margin: 0.5rem 0;">💬 <strong>Mensaje:</strong> "Arreglé el bug de login" (lo que cambiaste)</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 20: El Camino del Código -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">El camino de tu código</h1>
+                    <p style="margin: 1.5rem 0; font-size: 1.1rem;">Haces commits locales → Los envías al servidor → En el camino pasan muchas cosas:</p>
+
+                    <div class="feature-list" style="margin-top: 2rem; text-align: left;">
+                        <li style="background: rgba(0, 255, 65, 0.15); border-left-color: var(--secondary);">💻 <strong>Haces commits</strong> en tu máquina (trabajas localmente)</li>
+                        <li style="background: rgba(0, 255, 255, 0.15); border-left-color: var(--accent);">🔙 <strong>Te devuelves</strong> si algo falla (revert a un commit anterior)</li>
+                        <li style="background: rgba(157, 78, 221, 0.15); border-left-color: var(--purple);">✨ <strong>Mejoras tu código</strong> basado en feedback</li>
+                        <li style="background: rgba(255, 20, 147, 0.15); border-left-color: var(--primary);">👥 <strong>Incorporas cambios de tus compañeros</strong> (merge)</li>
+                        <li style="background: rgba(0, 255, 65, 0.15); border-left-color: var(--secondary);">🚀 <strong>Envías al servidor</strong> (git push) cuando está listo</li>
+                    </div>
+
+                    <p style="margin-top: 2rem; padding: 1rem; background: rgba(0, 255, 65, 0.15); border-left: 4px solid var(--secondary); border-radius: 4px; font-size: 1rem;">
+                        💡 Git te permite <strong>viajar en el tiempo</strong> y trabajar <strong>en equipo</strong> sin perder nada.
+                    </p>
+                </div>
+            </section>
+
+            <!-- SLIDE 21: Branches -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">🌿 Las ramas (branches)</h1>
+                    <p style="margin: 1.5rem 0; font-size: 1.1rem;">Una rama es una <strong>línea de trabajo paralela</strong>. Como guardar partidas en slots distintos.</p>
+
+                    <div class="diagram" style="margin-top: 2rem;">
+                        main:     ●───●───●───────●───●   ← rama principal<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\       /<br>
+                        feature:   ●───●───●         ← rama experimental
+                    </div>
+
+                    <div class="feature-list" style="text-align: left; margin-top: 2rem;">
+                        <li style="background: rgba(0, 255, 65, 0.15);">main (o master) es la rama principal</li>
+                        <li style="background: rgba(0, 255, 65, 0.15);">Puedes crear ramas para experimentar</li>
+                        <li style="background: rgba(0, 255, 65, 0.15);">Si funciona, las fusionas (merge)</li>
+                        <li style="background: rgba(0, 255, 65, 0.15);">Si no, las borras sin afectar nada</li>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 22: Recap Bloque 2 -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">Lo que ya saben sobre Git</h1>
+
+                    <div class="feature-list" style="margin-top: 2rem;">
+                        <li style="background: rgba(0, 255, 65, 0.2); border-left-color: var(--secondary);">✅ Git tiene <strong>4 zonas</strong>: working, staging, local, remoto</li>
+                        <li style="background: rgba(0, 255, 65, 0.2); border-left-color: var(--secondary);">✅ Para mover archivos se usan <strong>comandos</strong></li>
+                        <li style="background: rgba(0, 255, 65, 0.2); border-left-color: var(--secondary);">✅ Cada <strong>commit</strong> es un checkpoint con autor, fecha y mensaje</li>
+                        <li style="background: rgba(0, 255, 65, 0.2); border-left-color: var(--secondary);">✅ Las <strong>ramas</strong> te dejan probar ideas sin miedo</li>
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 1rem; color: var(--accent);">Y eso es prácticamente todo el Git que necesitan para empezar.</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 23: Separador Bloque 3 -->
+            <section class="slide separator">
+                <div class="slide-content">
+                    <h1 style="font-size: 3.5rem;">Parte 3</h1>
+                    <h2 style="color: var(--secondary); margin-top: 1rem;">Los comandos que sí o sí debes saber</h2>
+                    <div style="margin-top: 3rem; font-size: 3rem;">💻</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 24: 8 Comandos -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">El kit básico de 8 comandos</h1>
+                    <p style="margin: 1.5rem 0; font-size: 1.1rem;">Con estos 8 comandos sobreviven el 80% del trabajo diario:</p>
+
+                    <div class="grid-2" style="margin-top: 1.5rem;">
+                        <div style="background: rgba(255, 20, 147, 0.15); padding: 1rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold;">git init</p>
+                            <p style="font-size: 0.9rem;">Convierte una carpeta en repositorio</p>
+                        </div>
+                        <div style="background: rgba(0, 255, 65, 0.15); padding: 1rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold;">git clone &lt;url&gt;</p>
+                            <p style="font-size: 0.9rem;">Copia un repo de GitHub a tu PC</p>
+                        </div>
+                        <div style="background: rgba(0, 255, 255, 0.15); padding: 1rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold;">git status</p>
+                            <p style="font-size: 0.9rem;">¿Qué cambios tengo ahora?</p>
+                        </div>
+                        <div style="background: rgba(157, 78, 221, 0.15); padding: 1rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold;">git add &lt;archivo&gt;</p>
+                            <p style="font-size: 0.9rem;">Lo preparo para commit</p>
+                        </div>
+                        <div style="background: rgba(255, 214, 10, 0.15); padding: 1rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold;">git commit -m "msg"</p>
+                            <p style="font-size: 0.9rem;">Hago el checkpoint con un mensaje</p>
+                        </div>
+                        <div style="background: rgba(0, 255, 41, 0.15); padding: 1rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold;">git log</p>
+                            <p style="font-size: 0.9rem;">Veo el historial de commits</p>
+                        </div>
+                        <div style="background: rgba(255, 68, 147, 0.15); padding: 1rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold;">git push</p>
+                            <p style="font-size: 0.9rem;">Subo mis commits a GitHub</p>
+                        </div>
+                        <div style="background: rgba(0, 150, 255, 0.15); padding: 1rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold;">git pull</p>
+                            <p style="font-size: 0.9rem;">Bajo los cambios de GitHub</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 25: Comandos Ramas -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2.5rem;">Comandos para ramas 🌿</h1>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+                        <div style="background: rgba(0, 255, 65, 0.15); padding: 1.5rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold; font-size: 0.9rem;">git branch</p>
+                            <p style="font-size: 0.85rem; margin-top: 0.5rem;">Lista mis ramas</p>
+                        </div>
+                        <div style="background: rgba(0, 255, 65, 0.15); padding: 1.5rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold; font-size: 0.9rem;">git branch &lt;nombre&gt;</p>
+                            <p style="font-size: 0.85rem; margin-top: 0.5rem;">Crea una nueva rama</p>
+                        </div>
+                        <div style="background: rgba(0, 255, 65, 0.15); padding: 1.5rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold; font-size: 0.9rem;">git checkout &lt;rama&gt;</p>
+                            <p style="font-size: 0.85rem; margin-top: 0.5rem;">Cambio a esa rama</p>
+                        </div>
+                        <div style="background: rgba(255, 20, 147, 0.15); padding: 1.5rem; border-radius: 8px; text-align: left; grid-column: span 3;">
+                            <p style="font-family: 'VT323', monospace; color: var(--primary); font-weight: bold; font-size: 0.9rem;">git checkout -b &lt;rama&gt; ⭐</p>
+                            <p style="font-size: 0.85rem; margin-top: 0.5rem;">Crea Y cambia a la rama (el que más usarán)</p>
+                        </div>
+                        <div style="background: rgba(0, 255, 65, 0.15); padding: 1.5rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold; font-size: 0.9rem;">git merge &lt;rama&gt;</p>
+                            <p style="font-size: 0.85rem; margin-top: 0.5rem;">Fusiona esa rama</p>
+                        </div>
+                        <div style="background: rgba(0, 255, 65, 0.15); padding: 1.5rem; border-radius: 8px; text-align: left;">
+                            <p style="font-family: 'VT323', monospace; color: var(--secondary); font-weight: bold; font-size: 0.9rem;">git branch -d &lt;rama&gt;</p>
+                            <p style="font-size: 0.85rem; margin-top: 0.5rem;">Borra una rama</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 26: git status -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 3rem; color: var(--accent);">🆘 El comando salvavidas</h1>
+
+                    <div style="margin-top: 2rem; padding: 2rem; background: rgba(0, 255, 255, 0.2); border: 3px solid var(--accent); border-radius: 12px;">
+                        <p style="font-family: 'VT323', monospace; font-size: 2rem; color: var(--accent); margin: 0;">git status</p>
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 1.1rem;">Cuando estés perdido, no sepas qué hiciste, ni qué hacer...</p>
+
+                    <div class="feature-list" style="margin-top: 1.5rem;">
+                        <li style="background: rgba(0, 255, 255, 0.15); border-left-color: var(--accent);">🔵 En qué rama estás</li>
+                        <li style="background: rgba(0, 255, 255, 0.15); border-left-color: var(--accent);">📝 Qué archivos cambiaste</li>
+                        <li style="background: rgba(0, 255, 255, 0.15); border-left-color: var(--accent);">📋 Qué está en staging</li>
+                        <li style="background: rgba(0, 255, 255, 0.15); border-left-color: var(--accent);">💡 Qué hacer a continuación</li>
+                    </div>
+
+                    <p style="margin-top: 2rem; font-size: 0.95rem; color: var(--secondary);">Es el GPS de Git. Si no recuerdan nada más, recuerden esto.</p>
+                </div>
+            </section>
+
+            <!-- SLIDE 27: Mensajes Commit -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2rem;">💬 Cómo escribir mensajes de commit</h1>
+                    <p style="margin: 1rem 0; font-size: 0.95rem;">Un buen mensaje le explica a tu yo del futuro qué hiciste. <strong style="color: var(--accent);">⚡ Escribe siempre en INGLÉS</strong></p>
+
+                    <div class="grid-2" style="margin-top: 1.5rem;">
+                        <div class="card" style="border-color: var(--danger); background: rgba(255, 0, 0, 0.1);">
+                            <h3 style="color: var(--danger);">❌ Terribles</h3>
+                            <ul style="list-style: none; text-align: left; margin-top: 0.8rem;">
+                                <li style="padding: 0.3rem 0; font-size: 0.9rem;">• "changes"</li>
+                                <li style="padding: 0.3rem 0; font-size: 0.9rem;">• "asdf"</li>
+                                <li style="padding: 0.3rem 0; font-size: 0.9rem;">• "fix"</li>
+                                <li style="padding: 0.3rem 0; font-size: 0.9rem;">• "final"</li>
+                            </ul>
+                        </div>
+                        <div class="card" style="border-color: var(--secondary); background: rgba(0, 255, 65, 0.1);">
+                            <h3 style="color: var(--secondary);">✅ Profesionales</h3>
+                            <ul style="list-style: none; text-align: left; margin-top: 0.8rem;">
+                                <li style="padding: 0.3rem 0; font-size: 0.9rem;">• "Add hobbies section"</li>
+                                <li style="padding: 0.3rem 0; font-size: 0.9rem;">• "Fix typo in name"</li>
+                                <li style="padding: 0.3rem 0; font-size: 0.9rem;">• "Add courses list"</li>
+                                <li style="padding: 0.3rem 0; font-size: 0.9rem;">• "Remove obsolete code"</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 1.5rem; padding: 1rem; background: rgba(157, 78, 221, 0.2); border-left: 4px solid var(--purple); border-radius: 4px; font-size: 0.95rem;">
+                        <strong>Regla de oro:</strong> Verbo en presente (Add, Fix, Remove, Improve, Update...) + inglés
+                    </p>
+                </div>
+            </section>
+
+            <!-- SLIDE 28: Cheatsheet -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2rem;">Toda la cheatsheet en una sola foto</h1>
+
+                    <div style="margin: 2rem 0; display: flex; flex-direction: column; align-items: center; gap: 1.5rem;">
+                        <img id="cheatsheet-img" src="git-infografia.png" alt="Git Cheatsheet Infografía" onclick="toggleFullscreen()" style="max-width: 90%; max-height: 400px; border-radius: 8px; border: 2px solid rgba(0, 255, 65, 0.3); cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.transform='scale(1.02)'; this.style.boxShadow='0 0 20px rgba(0, 255, 65, 0.5)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='none';">
+
+                        <a href="git-infografia.png" download="git-infografia.png" style="
+                            display: inline-block;
+                            padding: 0.8rem 1.5rem;
+                            background: linear-gradient(135deg, var(--secondary), rgba(0, 255, 65, 0.8));
+                            color: var(--dark);
+                            text-decoration: none;
+                            border-radius: 6px;
+                            font-weight: 700;
+                            transition: all 0.3s ease;
+                            cursor: pointer;
+                            border: 2px solid var(--secondary);
+                        " onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 0 20px rgba(0, 255, 65, 0.5)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='none';">
+                            ⬇️ Descargar infografía
+                        </a>
+                    </div>
+
+                    <p style="margin-top: 1.5rem; padding: 1rem; background: rgba(0, 255, 65, 0.15); border-left: 4px solid var(--secondary); border-radius: 4px; font-size: 1rem; text-align: center;">
+                        💡 Click en la imagen para verla a pantalla completa • Presiona ESC para salir
+                    </p>
+                </div>
+            </section>
+
+            <!-- SLIDE 28: Separador Práctica -->
+            <section class="slide separator">
+                <div class="slide-content">
+                    <h1 style="font-size: 3.5rem;">Práctica</h1>
+                    <h2 style="color: var(--secondary); margin-top: 1rem;">3 commits en 15 minutos</h2>
+                    <div style="margin-top: 3rem; font-size: 3rem;">🚀</div>
+                </div>
+            </section>
+
+            <!-- SLIDE 29: Crear repositorio en GitHub -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2rem;">Paso 1: Crea un repositorio en GitHub</h1>
+
+                    <div class="grid-2" style="gap: 1.5rem; margin-top: 2rem;">
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 1rem;">1️⃣ En github.com</h3>
+                            <ul style="list-style: none; font-size: 0.9rem; text-align: left;">
+                                <li style="margin: 0.5rem 0;">Click en <strong>+</strong> (arriba derecha)</li>
+                                <li style="margin: 0.5rem 0;">New repository</li>
+                                <li style="margin: 0.5rem 0;">Nombre: ej. <strong>mi-perfil</strong></li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 1rem;">2️⃣ Configuración</h3>
+                            <ul style="list-style: none; font-size: 0.9rem; text-align: left;">
+                                <li style="margin: 0.5rem 0;">☑️ Public</li>
+                                <li style="margin: 0.5rem 0;">☑️ Add README file</li>
+                                <li style="margin: 0.5rem 0;">Create repository</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 2rem; padding: 1rem; background: rgba(0, 255, 65, 0.15); border-left: 4px solid var(--secondary); border-radius: 4px; font-size: 1rem;">
+                        ✅ Ya tienes un README.md. Ahora vamos a editarlo 3 veces (3 commits).
+                    </p>
+                </div>
+            </section>
+
+            <!-- SLIDE 30: Commit 1 - Agregar introducción -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2rem;">Commit 1: Agregar introducción</h1>
+
+                    <div style="background: rgba(0,0,0,0.5); padding: 1.5rem; border-radius: 8px; margin: 2rem 0;">
+                        <p style="color: var(--secondary); margin-bottom: 1rem;"><strong>📝 En el README.md:</strong></p>
+                        <div style="font-family: monospace; font-size: 0.9rem; line-height: 1.8; color: var(--accent);">
+                            # 👋 Hola, soy [Tu Nombre]<br>
+                            Estoy aprendiendo Git y GitHub.<br>
+                            Este es mi primer repositorio.
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">Cómo hacerlo:</h3>
+                            <p style="font-size: 0.9rem;">1. Click en ✏️ (edit)</p>
+                            <p style="font-size: 0.9rem;">2. Reemplaza el texto</p>
+                            <p style="font-size: 0.9rem;">3. Scroll abajo → "Commit changes"</p>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">Mensaje del commit:</h3>
+                            <div style="font-family: monospace; font-size: 0.85rem; background: rgba(0,0,0,0.3); padding: 0.5rem; border-radius: 4px; color: var(--accent);">
+                                Add introduction
+                            </div>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 1.5rem; color: var(--secondary);">✅ <strong>Ya hiciste tu primer commit en GitHub</strong></p>
+                </div>
+            </section>
+
+            <!-- SLIDE 31: Commit 2 - Agregar skills -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2rem;">Commit 2: Agregar skills</h1>
+
+                    <div style="background: rgba(0,0,0,0.5); padding: 1.5rem; border-radius: 8px; margin: 2rem 0;">
+                        <p style="color: var(--secondary); margin-bottom: 1rem;"><strong>📝 Agrega esta sección al README:</strong></p>
+                        <div style="font-family: monospace; font-size: 0.9rem; line-height: 1.8; color: var(--accent);">
+                            ## 🎯 Lo que estoy aprendiendo<br>
+                            - Git y GitHub<br>
+                            - Programación<br>
+                            - [Agrega 2-3 más]
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">📍 Posición:</h3>
+                            <p style="font-size: 0.9rem;">Inserta debajo de la introducción</p>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">💬 Commit message:</h3>
+                            <div style="font-family: monospace; font-size: 0.85rem; background: rgba(0,0,0,0.3); padding: 0.5rem; border-radius: 4px; color: var(--accent);">
+                                Add skills section
+                            </div>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 1.5rem; color: var(--secondary);">✅ <strong>Commit #2 completado. Ya ves 2 en el historial</strong></p>
+                </div>
+            </section>
+
+            <!-- SLIDE 32: Commit 3 - Agregar recursos -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2rem;">Commit 3: Agregar recursos</h1>
+
+                    <div style="background: rgba(0,0,0,0.5); padding: 1.5rem; border-radius: 8px; margin: 2rem 0;">
+                        <p style="color: var(--secondary); margin-bottom: 1rem;"><strong>📝 Agrega esta sección final:</strong></p>
+                        <div style="font-family: monospace; font-size: 0.9rem; line-height: 1.8; color: var(--accent);">
+                            ## 📚 Próximos pasos<br>
+                            - Hacer más commits<br>
+                            - Crear más proyectos<br>
+                            - Colaborar con otros
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">📍 Posición:</h3>
+                            <p style="font-size: 0.9rem;">Al final del README</p>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">💬 Commit message:</h3>
+                            <div style="font-family: monospace; font-size: 0.85rem; background: rgba(0,0,0,0.3); padding: 0.5rem; border-radius: 4px; color: var(--accent);">
+                                Add resources
+                            </div>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 1.5rem; color: var(--secondary);">🎉 <strong>¡3 commits completados!</strong></p>
+                </div>
+            </section>
+
+            <!-- SLIDE 33: Ver el historial -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="font-size: 2rem;">Mira tu historial</h1>
+
+                    <div class="grid-2" style="gap: 1.5rem; margin-top: 2rem;">
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 1rem;">En el repositorio:</h3>
+                            <p style="font-size: 0.95rem;">Click en <strong>"Commits"</strong> (arriba del README)</p>
+                            <p style="font-size: 0.95rem; margin-top: 1rem; color: var(--text-muted);">Verás todos tus commits en orden</p>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: var(--secondary); margin-bottom: 1rem;">Qué ves:</h3>
+                            <ul style="list-style: none; font-size: 0.9rem;">
+                                <li style="margin: 0.3rem 0;">📌 "Add resources"</li>
+                                <li style="margin: 0.3rem 0;">📌 "Add skills section"</li>
+                                <li style="margin: 0.3rem 0;">📌 "Add introduction"</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 2rem; padding: 1rem; background: rgba(0, 255, 65, 0.15); border-left: 4px solid var(--secondary); border-radius: 4px; font-size: 1rem;">
+                        💡 Cada commit es un <strong>checkpoint</strong>. Pueden ver quién, qué y cuándo cambió cada cosa.
+                    </p>
+                </div>
+            </section>
+
+            <!-- SLIDE 34: Próximos pasos y recursos -->
+            <section class="slide">
+                <div class="slide-content">
+                    <h1 style="color: var(--primary); margin-bottom: 1.5rem;">¿Y ahora qué?</h1>
+
+                    <div class="grid-2" style="gap: 1.5rem; margin: 2rem 0;">
+                        <div class="info-card">
+                            <h3 style="color: var(--secondary);">🎓 Para practicar</h3>
+                            <ul style="font-size: 0.95rem; list-style: none; margin: 1rem 0;">
+                                <li style="margin: 0.5rem 0;">📌 <strong>Learn Git Branching</strong><br><span style="font-size: 0.85rem; color: var(--text-muted);">learngitbranching.js.org</span></li>
+                                <li style="margin: 0.5rem 0;">📌 <strong>GitHub Skills</strong><br><span style="font-size: 0.85rem; color: var(--text-muted);">skills.github.com</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="info-card">
+                            <h3 style="color: var(--accent);">📚 Para profundizar</h3>
+                            <ul style="font-size: 0.95rem; list-style: none; margin: 1rem 0;">
+                                <li style="margin: 0.5rem 0;">📘 <strong>Pro Git</strong><br><span style="font-size: 0.85rem; color: var(--text-muted);">Gratis en español</span></li>
+                                <li style="margin: 0.5rem 0;">📘 <strong>Git SCM Docs</strong><br><span style="font-size: 0.85rem; color: var(--text-muted);">git-scm.com/doc</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="info-card">
+                            <h3 style="color: var(--primary);">🛠️ Herramientas útiles</h3>
+                            <ul style="font-size: 0.95rem; list-style: none; margin: 1rem 0;">
+                                <li style="margin: 0.5rem 0;">⚙️ GitHub Desktop</li>
+                                <li style="margin: 0.5rem 0;">⚙️ GitLens (VS Code)</li>
+                                <li style="margin: 0.5rem 0;">⚙️ gh CLI</li>
+                            </ul>
+                        </div>
+
+                        <div class="info-card">
+                            <h3 style="color: var(--purple);">🌍 Comunidad</h3>
+                            <ul style="font-size: 0.95rem; list-style: none; margin: 1rem 0;">
+                                <li style="margin: 0.5rem 0;">👥 Sigan repos que aman</li>
+                                <li style="margin: 0.5rem 0;">🚀 Busquen "first-contributions"</li>
+                                <li style="margin: 0.5rem 0;">🎯 GitHub profile README</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0, 255, 65, 0.15); border-left: 4px solid var(--secondary); padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+                        <p style="font-size: 1.1rem;">📌 <strong>Tu siguiente reto:</strong></p>
+                        <p style="font-size: 1rem; margin-top: 0.5rem; color: var(--secondary);">Revisa un proyecto en GitHub que te llame la atención y lee los commits. Mira qué cambiaron, y deduce por qué.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 35: Cierre y Gracias -->
+            <section class="slide" style="background: linear-gradient(135deg, var(--dark-3) 0%, var(--dark-2) 100%); display: flex; align-items: center; justify-content: center;">
+                <div class="slide-content" style="text-align: center;">
+                    <h1 style="font-size: 3.5rem; color: var(--secondary); margin-bottom: 1.5rem;">¡Eso es todo!</h1>
+
+                    <p style="font-size: 1.2rem; color: var(--accent); margin: 1.5rem 0;">Acabas de usar Git y GitHub de verdad.</p>
+
+                    <div style="background: rgba(0, 255, 65, 0.1); border-left: 4px solid var(--secondary); padding: 1.5rem; border-radius: 8px; margin: 2rem 0; max-width: 600px; margin-left: auto; margin-right: auto;">
+                        <ul style="list-style: none; font-size: 1rem; color: var(--text);">
+                            <li style="margin: 0.5rem 0;">✅ Entiendes <strong>para qué sirve Git</strong></li>
+                            <li style="margin: 0.5rem 0;">✅ Sabes <strong>cómo funcionan los commits</strong></li>
+                            <li style="margin: 0.5rem 0;">✅ Creaste tu <strong>primer repositorio público</strong></li>
+                            <li style="margin: 0.5rem 0;">✅ Hiciste <strong>3 commits reales en GitHub</strong></li>
+                            <li style="margin: 0.5rem 0;">✅ Viste tu <strong>historial de cambios</strong></li>
+                        </ul>
+                    </div>
+
+                    <p style="font-size: 1.1rem; color: var(--text-muted); margin: 2rem 0;">Tu GitHub profile ya tiene un repositorio. <strong>¡Sigue creando!</strong></p>
+
+                    <div style="margin-top: 3rem; padding: 2rem; border-top: 2px solid rgba(0, 255, 65, 0.2);">
+                        <p style="font-size: 1.5rem; color: var(--primary);">🙏 <strong>Gracias</strong></p>
+                        <p style="font-size: 1.3rem; color: var(--accent); margin-top: 1rem;">¿Preguntas? 💬</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- PROGRESS INDICATOR -->
+    <div class="progress">
+        <div class="progress-number" id="slide-number">1</div>
+        <div class="progress-text">/ 35</div>
+    </div>
+
+    <!-- Fullscreen Modal -->
+    <div id="fullscreen-modal" class="fullscreen-modal">
+        <span class="fullscreen-modal-close" onclick="closeFullscreen()">✕ ESC</span>
+        <img id="fullscreen-img" src="" alt="Fullscreen View">
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script>
+        // Toggle menu visibility
+        function toggleMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Fullscreen image functions
+        function toggleFullscreen() {
+            const img = document.getElementById('cheatsheet-img');
+            const modal = document.getElementById('fullscreen-modal');
+            const fullscreenImg = document.getElementById('fullscreen-img');
+
+            fullscreenImg.src = img.src;
+            modal.classList.add('active');
+        }
+
+        function closeFullscreen() {
+            const modal = document.getElementById('fullscreen-modal');
+            modal.classList.remove('active');
+        }
+
+        // Close fullscreen on ESC key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeFullscreen();
+            }
+        });
+
+        const slidesContainer = document.querySelector('.slides-container');
+        const slides = document.querySelectorAll('.slide');
+        const slideLinks = document.querySelectorAll('.slide-link');
+        const progressNumber = document.getElementById('slide-number');
+
+        // Initialize GSAP
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Scroll to specific slide
+        function scrollToSlide(index) {
+            const slideHeight = window.innerHeight;
+            slidesContainer.scrollTo({
+                top: slideHeight * index,
+                behavior: 'smooth'
+            });
+        }
+
+        // Update progress
+        function updateProgress() {
+            const scrollTop = slidesContainer.scrollTop;
+            const slideHeight = window.innerHeight;
+            const currentSlide = Math.round(scrollTop / slideHeight);
+            const actualSlide = Math.min(currentSlide, slides.length - 1);
+
+            progressNumber.textContent = actualSlide + 1;
+
+            // Update active sidebar link
+            slideLinks.forEach((link, index) => {
+                link.classList.remove('active');
+                if (index === actualSlide) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // Event listeners
+        slideLinks.forEach((link, index) => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                scrollToSlide(index);
+                // Close menu after navigating
+                document.querySelector('.sidebar').classList.remove('active');
+            });
+        });
+
+        slidesContainer.addEventListener('scroll', updateProgress);
+
+        // Initial progress
+        updateProgress();
+
+        // Animate slides on entry
+        gsap.utils.toArray('.slide').forEach((slide, index) => {
+            if (index > 0) { // Skip first slide
+                const content = slide.querySelector('.slide-content');
+                if (content) {
+                    gsap.set(content, { opacity: 0, y: 20 });
+
+                    ScrollTrigger.create({
+                        trigger: slide,
+                        scroller: slidesContainer,
+                        start: 'top center',
+                        onEnter: () => {
+                            gsap.to(content, {
+                                opacity: 1,
+                                y: 0,
+                                duration: 0.6,
+                                ease: 'power2.out'
+                            });
+                        }
+                    });
+                }
+            }
+        });
+
+        // Animate cards
+        gsap.utils.toArray('.card').forEach((card) => {
+            gsap.set(card, { opacity: 0, y: 20 });
+
+            ScrollTrigger.create({
+                trigger: card,
+                scroller: slidesContainer,
+                start: 'top 80%',
+                onEnter: () => {
+                    gsap.to(card, {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.5,
+                        ease: 'power2.out'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
